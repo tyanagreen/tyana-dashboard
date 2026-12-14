@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Schedule</title>
+<meta name="theme-color" content="#FAF6F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Schedule">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF6F1;--card:#fff;--ink:#2B2430;--muted:#6E6472;--line:#EAE2DA;--accent:#5B3E6B;--soft:#F3ECF6;--ok:#2F7A5B;--ok-soft:#E5F2EC;--err:#B3261E;--err-soft:#FBE9E7;--warn:#8A5A00;--warn-soft:#FFF4DC;--tab:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:env(safe-area-inset-top) 0 calc(var(--tab) + env(safe-area-inset-bottom) + 12px)}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.hello{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--accent);cursor:pointer;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.banner{border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;background:var(--warn-soft);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.stat b{display:block;font:600 26px/1.1 Fraunces,Georgia,serif;color:var(--accent)}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.hot{background:var(--warn-soft);border-color:#F3DFB0}.stat.hot b{color:var(--warn)}
+h2{font:600 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 2px 10px}
+h2:first-child{margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(43,36,48,.04)}
+.next{background:var(--accent);color:#fff;border:0}
+.next .meta,.next .who,.next .note{color:rgba(255,255,255,.85)}
+.next .pill{background:rgba(255,255,255,.18);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.time{font-weight:600}
+.meta{color:var(--muted);font-size:14px}
+.who{font-size:15px;margin-top:4px}
+.note{font-size:14px;color:var(--muted);margin-top:8px;white-space:pre-wrap}
+.pill{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--accent);white-space:nowrap;flex:none}
+.pill.P{background:var(--warn-soft);color:var(--warn)}.pill.D{background:var(--err-soft);color:var(--err)}.pill.A{background:var(--ok-soft);color:var(--ok)}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:0;border-radius:12px;padding:12px;font:600 15px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--accent);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px}
+.btn.yes{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.no{color:var(--err)}
+.btn.small{flex:none;padding:8px 14px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.55}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:15px}
+.day{font-weight:600;margin:16px 2px 8px;font-size:15px}
+.seg{display:flex;background:#EFE8E1;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font:600 14px Inter,sans-serif;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.kids{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kid{font-size:13.5px;background:var(--soft);color:var(--accent);border-radius:999px;padding:3px 10px}
+.search{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;min-height:46px}
+input,select{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-height:46px;-webkit-appearance:none;appearance:none}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid2>div{min-width:0}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500;font-size:15px}
+.check input{width:22px;height:22px;min-height:0;-webkit-appearance:checkbox;appearance:auto;padding:0}
+.err{color:var(--err);font-size:14px;margin-top:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab)}
+nav button{border:0;background:none;font:500 11px Inter,sans-serif;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
+nav button svg{width:24px;height:24px}
+nav button[aria-current="page"]{color:var(--accent)}
+.badge{position:absolute;top:7px;left:calc(50% + 6px);background:var(--err);color:#fff;font-size:11px;font-weight:600;border-radius:999px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 14px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90%;text-align:center}
+.setup{max-width:440px;margin:12vh auto 0;padding:0 20px;text-align:center}
+.mark{width:72px;height:72px;border-radius:20px;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font:600 34px Fraunces,Georgia,serif}
+.setup p{color:var(--muted)}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0}
+.settings{margin-top:26px;text-align:center}
+</style>
+</head>
+<body>
+<div id="setup" class="setup" hidden>
+<div class="mark">T</div>
+<h1 class="hello">My Schedule</h1>
+<p>Paste your private schedule link from the email titled "Your private schedule page + phone alerts".</p>
+<input id="keyIn" placeholder="Paste link here" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="btn yes" id="connect" style="width:100%;margin-top:12px">Connect</button>
+<div class="err" id="setupErr"></div>
+</div>
+
+<div id="app" hidden>
+<div class="wrap">
+<div class="top">
+<div><h1 class="hello" id="hello">Hi Tyana</h1><p class="sub" id="updated"></p></div>
+<button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button>
+</div>
+<div class="banner" id="offline" hidden></div>
+<main id="view"></main>
+</div>
+<nav><div class="in" id="tabs"></div></nav>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyesta9GtC6mg6UqvF1bBVavS_t5GMYS5GgmT4gReq_HRD9hurd4DryMMeFGBfoP1-p/exec';
+var KEY_K = 'ttc_admin_key', DATA_K = 'ttc_dash_data';
+var $ = function (id) { return document.getElementById(id); };
+var D = null, TAB = 'home', HIST = 'done', FQ = '', busy = false, BLOCK_OPEN = false;
+var LAST = {};
+
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function h(tag, attrs, kids) {
+var el = document.createElement(tag);
+if (attrs) for (var k in attrs) {
+if (k === 'text') el.textContent = attrs[k];
+else if (k === 'on') for (var ev in attrs.on) el.addEventListener(ev, attrs.on[ev]);
+else if (attrs[k] != null && attrs[k] !== false) el.setAttribute(k, attrs[k]);
+}
+(kids || []).forEach(function (c) { if (c != null && c !== false) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+return el;
+}
+function toast(msg) {
+var t = $('toast'); t.textContent = msg; t.hidden = false;
+clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3200);
+}
+function digits(p) { return String(p || '').replace(/[^0-9+]/g, ''); }
+function first(n) { return String(n || '').split(' ')[0]; }
+function sms(phone, body) { return 'sms:' + digits(phone) + (body ? '?&body=' + encodeURIComponent(body) : ''); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function forWhom(x) { return x.kids ? x.kids + ' · ' + x.name : x.name; }
+
+/* ---------- data ---------- */
+function api(params) {
+var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+return fetch(API + '?' + q + '&k=' + encodeURIComponent(get(KEY_K) || '') + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+.then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); })
+.then(function (j) { if (j.error) { var e = new Error(j.error); e.server = true; throw e; } return j; });
+}
+function save(j) { D = j; set(DATA_K, JSON.stringify(j)); }
+function load() {
+if (busy) return Promise.resolve();
+busy = true; $('refresh').classList.add('spin');
+return api({ api: 'data' }).then(function (j) { save(j); render(); })
+.catch(function (e) {
+if (e.server && /not valid/i.test(e.message)) { del(KEY_K); start(); return; }
+if (!D) { $('view').textContent = ''; $('view').appendChild(h('div', { class: 'empty', text: "Can't reach your schedule right now. Check your connection and tap refresh." })); }
+status(true);
+})
+.then(function () { busy = false; $('refresh').classList.remove('spin'); });
+}
+function status(failed) {
+var off = !navigator.onLine || failed;
+$('updated').textContent = D ? 'Updated ' + D.updatedLabel : '';
+var b = $('offline');
+if (off && D) { b.textContent = (navigator.onLine ? "Couldn't refresh" : "You're offline") + ' · showing your schedule from ' + D.updatedLabel + '. Approving and blocking need internet.'; b.hidden = false; }
+else b.hidden = true;
+}
+
+/* ---------- actions ---------- */
+function decide(x, ok, card) {
+if (!navigator.onLine) { toast("You're offline. Connect to internet to " + (ok ? 'approve.' : 'deny.')); return; }
+var btns = card.querySelectorAll('button'); btns.forEach(function (b) { b.disabled = true; });
+api({ api: 'decide', id: x.id, ok: ok ? '1' : '0' }).then(function (j) {
+LAST[x.id] = { ok: ok, x: x };
+save(j); render();
+toast(ok ? 'Approved and added to your calendar' : 'Denied');
+}).catch(function (e) {
+btns.forEach(function (b) { b.disabled = false; });
+toast(e.server ? e.message : 'Could not reach your schedule. Try again.');
+if (e.server) load();
+});
+}
+function confirmText(x) { return 'Hi ' + first(x.name) + '! This is Tyana. You\'re confirmed for ' + x.service + (x.kids ? ' (' + x.kids + ')' : '') + ' on ' + x.date + ', ' + x.time + '. See you then!'; }
+function denyText(x) { return 'Hi ' + first(x.name) + ', this is Tyana. Sorry, I can\'t do ' + x.date + ', ' + x.time + '. Would another time work?'; }
+
+/* ---------- pieces ---------- */
+function contactBtns(x, body) {
+if (!x.phone) return null;
+return h('div', { class: 'actions' }, [
+h('a', { class: 'btn', href: sms(x.phone, body) }, ['Text ' + first(x.name)]),
+h('a', { class: 'btn', href: 'tel:' + digits(x.phone) }, ['Call'])
+]);
+}
+function jobCard(x, opts) {
+opts = opts || {};
+var c = h('div', { class: 'card' + (opts.next ? ' next' : '') }, [
+h('div', { class: 'row' }, [
+h('div', null, [h('div', { class: 'time', text: (opts.showDate ? x.date + ' · ' : '') + x.time }), h('div', { class: 'who', text: forWhom(x) })]),
+h('span', { class: 'pill' + (opts.pill ? ' ' + opts.pill : ''), text: opts.pillText || x.service })
+]),
+opts.pillText ? h('div', { class: 'meta', text: x.service }) : null,
+x.notes ? h('div', { class: 'note', text: x.notes }) : null
+]);
+if (opts.contact) { var cb = contactBtns(x); if (cb) c.appendChild(cb); }
+return c;
+}
+function requestCard(x) {
+var c = h('div', { class: 'card' }, [
+h('div', { class: 'row' }, [
+h('div', null, [h('div', { class: 'time', text: x.date }), h('div', { class: 'meta', text: x.time })]),
+h('span', { class: 'pill P', text: x.service })
+]),
+h('div', { class: 'who', text: forWhom(x) }),
+x.phone ? h('div', { class: 'meta', text: x.phone }) : null,
+x.notes ? h('div', { class: 'note', text: x.notes }) : null
+]);
+c.appendChild(h('div', { class: 'actions' }, [
+h('button', { class: 'btn yes', on: { click: function () { decide(x, true, c); } } }, ['Approve']),
+h('button', { class: 'btn no', on: { click: function () { decide(x, false, c); } } }, ['Deny'])
+]));
+return c;
+}
+function doneCard(id) {
+var L = LAST[id], x = L.x;
+return h('div', { class: 'card' }, [
+h('div', { class: 'row' }, [
+h('div', null, [h('div', { class: 'time', text: x.date + ' · ' + x.time }), h('div', { class: 'who', text: forWhom(x) })]),
+h('span', { class: 'pill ' + (L.ok ? 'A' : 'D'), text: L.ok ? 'Approved' : 'Denied' })
+]),
+h('div', { class: 'actions' }, [
+h('a', { class: 'btn yes', href: sms(x.phone, L.ok ? confirmText(x) : denyText(x)) }, ['Text ' + first(x.name) + ' to ' + (L.ok ? 'confirm' : 'let them know')]),
+h('button', { class: 'btn small', on: { click: function () { delete LAST[id]; render(); } } }, ['Done'])
+])
+]);
+}
+function groupByDay(list, el, mk) {
+var last = '', today = ymd(new Date()), tmr = ymd(new Date(Date.now() + 864e5));
+list.forEach(function (x) {
+if (x.day !== last) { last = x.day; el.appendChild(h('div', { class: 'day', text: x.day === today ? 'Today · ' + x.date : x.day === tmr ? 'Tomorrow · ' + x.date : x.date })); }
+el.appendChild(mk(x));
+});
+}
+function empty(t) { return h('div', { class: 'card empty', text: t }); }
+
+/* ---------- views ---------- */
+function vHome(v) {
+var now = Date.now(), today = ymd(new Date()), week = now + 7 * 864e5;
+var todays = D.upcoming.filter(function (x) { return x.day === today; });
+var weekN = D.upcoming.filter(function (x) { return x.s < week; }).length;
+var nxt = D.upcoming[0];
+v.appendChild(h('div', { class: 'stats' }, [
+h('button', { class: 'stat' + (D.pending.length ? ' hot' : ''), on: { click: function () { go('req'); } } }, [h('b', { text: String(D.pending.length) }), h('span', { text: D.pending.length === 1 ? 'Request' : 'Requests' })]),
+h('button', { class: 'stat', on: { click: function () { go('booked'); } } }, [h('b', { text: String(todays.length) }), h('span', { text: 'Today' })]),
+h('button', { class: 'stat', on: { click: function () { go('booked'); } } }, [h('b', { text: String(weekN) }), h('span', { text: 'Next 7 days' })])
+]));
+Object.keys(LAST).forEach(function (id) { v.appendChild(doneCard(id)); });
+v.appendChild(h('h2', { text: 'Next up' }));
+if (nxt) {
+var lead = nxt.day === today ? 'Today' : nxt.day === ymd(new Date(now + 864e5)) ? 'Tomorrow' : nxt.date;
+var c = jobCard(nxt, { next: true, contact: false });
+c.insertBefore(h('div', { class: 'meta', text: lead }), c.firstChild);
+var cb = contactBtns(nxt); if (cb) c.appendChild(cb);
+v.appendChild(c);
+} else v.appendChild(empty('Nothing booked yet.'));
+if (D.pending.length) {
+v.appendChild(h('h2', { text: 'Waiting for you' }));
+D.pending.slice(0, 2).forEach(function (x) { v.appendChild(requestCard(x)); });
+if (D.pending.length > 2) v.appendChild(h('button', { class: 'btn', style: 'width:100%', on: { click: function () { go('req'); } } }, ['See all ' + D.pending.length + ' requests']));
+}
+if (todays.length > (nxt && nxt.day === today ? 1 : 0)) {
+v.appendChild(h('h2', { text: 'Rest of today' }));
+todays.slice(nxt && nxt.day === today ? 1 : 0).forEach(function (x) { v.appendChild(jobCard(x, { contact: true })); });
+}
+var blocks = (D.blocks || []).slice(0, 3);
+v.appendChild(h('h2', { text: 'Busy days' }));
+if (blocks.length) blocks.forEach(function (b) { v.appendChild(h('div', { class: 'card' }, [h('div', { class: 'time', text: b.label }), b.note ? h('div', { class: 'meta', text: b.note }) : null])); });
+else v.appendChild(empty('No busy days blocked.'));
+v.appendChild(h('button', { class: 'btn', style: 'width:100%', on: { click: function () { BLOCK_OPEN = true; go('booked'); } } }, ['Block off time']));
+v.appendChild(h('div', { class: 'settings' }, [
+h('button', { class: 'btn', style: 'width:100%', on: { click: shareLink } }, ['Share my booking link with a parent']),
+h('br'), h('button', { class: 'link', on: { click: function () { if (confirm('Disconnect this phone from your schedule?')) { del(KEY_K); del(DATA_K); D = null; start(); } } } }, ['Disconnect this phone'])
+]));
+}
+function shareLink() {
+var url = (D && D.siteUrl) || API;
+if (navigator.share) navigator.share({ title: "Tyana's Tutoring & Care", text: 'Request a time with me here:', url: url }).catch(function () {});
+else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Booking link copied'); });
+else prompt('Your booking link:', url);
+}
+function vReq(v) {
+Object.keys(LAST).forEach(function (id) { v.appendChild(doneCard(id)); });
+v.appendChild(h('h2', { text: 'Requests waiting for you' }));
+if (!D.pending.length) v.appendChild(empty("You're all caught up. New requests show up here."));
+D.pending.forEach(function (x) { v.appendChild(requestCard(x)); });
+}
+function vBooked(v) {
+v.appendChild(h('h2', { text: 'Coming up' }));
+if (!D.upcoming.length) v.appendChild(empty('Nothing booked yet.'));
+groupByDay(D.upcoming, v, function (x) { return jobCard(x, { contact: true }); });
+v.appendChild(h('h2', { text: 'Busy days' }));
+(D.blocks || []).forEach(function (b) {
+var rm = h('button', { class: 'btn small no', on: { click: function () {
+if (!navigator.onLine) return toast("You're offline. Connect to remove.");
+rm.disabled = true;
+api({ api: 'unblock', id: b.id }).then(function (j) { save(j); render(); toast('Removed'); }).catch(function (e) { rm.disabled = false; toast(e.server ? e.message : 'Could not reach your schedule.'); });
+} } }, ['Remove']);
+v.appendChild(h('div', { class: 'card' }, [h('div', { class: 'row', style: 'align-items:center' }, [h('div', null, [h('div', { class: 'time', text: b.label }), b.note ? h('div', { class: 'meta', text: b.note }) : null]), rm])]));
+});
+if (!(D.blocks || []).length) v.appendChild(empty('No busy days blocked.'));
+v.appendChild(blockForm());
+}
+function blockForm() {
+var wrap = h('div', { class: 'card', id: 'blockCard' });
+if (!BLOCK_OPEN) {
+wrap.appendChild(h('button', { class: 'btn yes', style: 'width:100%', on: { click: function () { BLOCK_OPEN = true; render(); setTimeout(function () { var el = $('blockCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); } } }, ['Block off time']));
+return wrap;
+}
+var d1 = h('input', { type: 'date', min: ymd(new Date()) }), d2 = h('input', { type: 'date', min: ymd(new Date()) });
+var all = h('input', { type: 'checkbox', checked: 'checked' });
+var t1 = h('input', { type: 'time', step: '900' }), t2 = h('input', { type: 'time', step: '900' });
+var times = h('div', { class: 'grid2', hidden: 'hidden' }, [h('div', null, [h('label', { text: 'From' }), t1]), h('div', null, [h('label', { text: 'To' }), t2])]);
+var lastWrap = h('div', null, [h('label', { text: 'Last day (optional)' }), d2]);
+var note = h('input', { maxlength: '200', placeholder: "Only you see this" });
+var err = h('div', { class: 'err' });
+all.addEventListener('change', function () { times.hidden = all.checked; lastWrap.hidden = !all.checked; });
+var go2 = h('button', { class: 'btn yes', style: 'width:100%;margin-top:14px' }, ['Block it']);
+go2.addEventListener('click', function () {
+err.textContent = '';
+if (!navigator.onLine) { err.textContent = "You're offline. Connect to block time."; return; }
+if (!d1.value) { err.textContent = 'Please pick a day.'; return; }
+if (!all.checked && (!t1.value || !t2.value)) { err.textContent = 'Please pick a start and end time.'; return; }
+go2.disabled = true; go2.textContent = 'Blocking…';
+api({ api: 'block', from: d1.value, to: all.checked ? d2.value : '', allDay: all.checked ? '1' : '0', start: t1.value, end: t2.value, note: note.value })
+.then(function (j) { save(j); BLOCK_OPEN = false; render(); toast('Blocked. Parents can\'t request that time.'); })
+.catch(function (e) { err.textContent = e.server ? e.message : 'Could not reach your schedule. Try again.'; go2.disabled = false; go2.textContent = 'Block it'; });
+});
+[h('div', { class: 'time', text: 'Block off time' }),
+h('div', { class: 'grid2' }, [h('div', null, [h('label', { text: 'First day' }), d1]), lastWrap]),
+h('label', { class: 'check' }, [all, ' All day']), times,
+h('label', { text: 'Note (optional)' }), note, go2, err,
+h('button', { class: 'link', style: 'display:block;margin:8px auto 0', on: { click: function () { BLOCK_OPEN = false; render(); } } }, ['Cancel'])
+].forEach(function (n) { wrap.appendChild(n); });
+return wrap;
+}
+function vHist(v) {
+var seg = h('div', { class: 'seg' });
+[['done', 'Completed (' + D.past.length + ')'], ['denied', 'Denied (' + D.denied.length + ')']].forEach(function (s) {
+seg.appendChild(h('button', { 'aria-pressed': HIST === s[0] ? 'true' : 'false', on: { click: function () { HIST = s[0]; render(); } } }, [s[1]]));
+});
+v.appendChild(seg);
+var list = HIST === 'done' ? D.past : D.denied;
+if (!list.length) v.appendChild(empty(HIST === 'done' ? 'Finished jobs show up here.' : 'Requests you deny show up here.'));
+list.forEach(function (x) { v.appendChild(jobCard(x, { showDate: true, pill: HIST === 'done' ? 'A' : 'D', pillText: HIST === 'done' ? 'Done' : 'Denied' })); });
+if (list.length) v.appendChild(h('p', { class: 'meta', style: 'text-align:center', text: 'Last 6 months' }));
+}
+function vFam(v) {
+var q = h('input', { class: 'search', type: 'search', placeholder: 'Search parents or kids', value: FQ });
+q.addEventListener('input', function () { FQ = q.value; list(); });
+v.appendChild(q);
+var box = h('div'); v.appendChild(box);
+function list() {
+box.textContent = '';
+var t = FQ.trim().toLowerCase();
+var fs = D.families.filter(function (f) { return !t || (f.name + ' ' + f.kids.join(' ')).toLowerCase().indexOf(t) >= 0; });
+if (!fs.length) box.appendChild(empty(D.families.length ? 'No match.' : 'Families show up here after they request a time.'));
+fs.forEach(function (f) {
+var info = [];
+if (f.booked) info.push(f.booked + (f.booked === 1 ? ' booking' : ' bookings'));
+if (f.next) info.push('Next: ' + f.next); else if (f.last) info.push('Last: ' + f.last);
+var c = h('div', { class: 'card' }, [
+h('div', { class: 'row' }, [h('div', null, [h('div', { class: 'time', text: f.name || 'No name' }), h('div', { class: 'meta', text: f.phone || '' })])]),
+f.kids.length ? h('div', { class: 'kids' }, f.kids.map(function (k) { return h('span', { class: 'kid', text: k }); })) : null,
+info.length ? h('div', { class: 'meta', style: 'margin-top:8px', text: info.join(' · ') }) : null
+]);
+var cb = contactBtns(f); if (cb) c.appendChild(cb);
+box.appendChild(c);
+});
+}
+list();
+}
+
+/* ---------- shell ---------- */
+var TABS = [
+['home', 'Home', '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>'],
+['req', 'Requests', '<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'],
+['booked', 'Booked', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>'],
+['hist', 'History', '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>'],
+['fam', 'Families', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.6a5 5 0 0 1 6 4.9"/>']
+];
+function tabs() {
+var el = $('tabs'); el.textContent = '';
+TABS.forEach(function (t) {
+var b = h('button', { 'aria-current': TAB === t[0] ? 'page' : null, on: { click: function () { go(t[0]); } } });
+b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + t[2] + '</svg>';
+b.appendChild(document.createTextNode(t[1]));
+if (t[0] === 'req' && D && D.pending.length) b.appendChild(h('span', { class: 'badge', text: String(D.pending.length) }));
+el.appendChild(b);
+});
+}
+function go(t) { TAB = t; render(); window.scrollTo(0, 0); }
+function render() {
+status(false); tabs();
+var hr = new Date().getHours();
+$('hello').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', Tyana';
+var v = $('view'); v.textContent = '';
+if (!D) { v.appendChild(h('div', { class: 'empty', text: 'Loading your schedule…' })); return; }
+({ home: vHome, req: vReq, booked: vBooked, hist: vHist, fam: vFam })[TAB](v);
+if (navigator.setAppBadge) { try { D.pending.length ? navigator.setAppBadge(D.pending.length) : navigator.clearAppBadge(); } catch (e) {} }
+}
+function parseKey(s) {
+s = String(s || '').trim();
+var m = s.match(/[?&]admin=([A-Za-z0-9]+)/);
+if (m) return m[1];
+return /^[A-Za-z0-9]{20,}$/.test(s) ? s : '';
+}
+function start() {
+if (!get(KEY_K)) { $('app').hidden = true; $('setup').hidden = false; return; }
+$('setup').hidden = true; $('app').hidden = false;
+try { D = JSON.parse(get(DATA_K)); } catch (e) { D = null; }
+render(); load();
+}
+$('connect').addEventListener('click', function () {
+var k = parseKey($('keyIn').value), err = $('setupErr'); err.textContent = '';
+if (!k) { err.textContent = "That doesn't look like your private link. Copy the whole link from the email."; return; }
+var b = $('connect'); b.disabled = true; b.textContent = 'Connecting…';
+set(KEY_K, k);
+api({ api: 'data' }).then(function (j) { save(j); start(); })
+.catch(function (e) { del(KEY_K); err.textContent = e.server ? e.message : "Couldn't connect. Check your internet and try again."; })
+.then(function () { b.disabled = false; b.textContent = 'Connect'; });
+});
+$('refresh').addEventListener('click', load);
+window.addEventListener('online', function () { load(); });
+window.addEventListener('offline', function () { status(true); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && get(KEY_K)) load(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+start();
+</script>
+</body>
+</html>
